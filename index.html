@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>District Map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <style>
+    #map { height: 100vh; width: 100%; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <script>
+    // Create the map (centered roughly on Missouri, zoom 6)
+    var map = L.map('map').setView([38.5, -92.5], 6);
+
+    // Add basemap
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Load your GeoJSON file
+    fetch('redistricting_districtsonly.geojson')
+      .then(res => res.json())
+      .then(data => {
+        L.geoJSON(data, {
+          style: function(feature) {
+          switch (feature.properties["2025MOCongressionalMap_DistrictIDCOPY"]) {
+            case 1: return { color: "#000", weight: 1, fillColor: "#6f1926", fillOpacity: 0.6 };
+            case 2: return { color: "#000", weight: 1, fillColor: "#de324c", fillOpacity: 0.6 };
+            case 3: return { color: "#000", weight: 1, fillColor: "#f4895f", fillOpacity: 0.6 };
+            case 4: return { color: "#000", weight: 1, fillColor: "#f8e16f", fillOpacity: 0.6 };
+            case 5: return { color: "#000", weight: 1, fillColor: "#95cf92", fillOpacity: 0.6 };
+            case 6: return { color: "#000", weight: 1, fillColor: "#369acc", fillOpacity: 0.6 };
+            case 7: return { color: "#000", weight: 1, fillColor: "#9656a2", fillOpacity: 0.6 };
+            case 8: return { color: "#000", weight: 1, fillColor: "#cbabd1", fillOpacity: 0.6 };
+            default:  return { color: "#000", weight: 1, fillColor: "#369acc", fillOpacity: 0.6 };
+            }
+          },
+          onEachFeature: function(feature, layer) {
+            // Customize popup — show GEOID + district
+            let info = `
+              <b>Congressional District:</b> ${feature.properties["2025MOCongressionalMap_DistrictIDCOPY"]}<br>
+            `;
+            layer.bindPopup(info);
+          }
+        }).addTo(map);
+      });
+  </script>
+</body>
+</html>
